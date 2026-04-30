@@ -1,0 +1,53 @@
+{
+  "clients": [
+    {
+      "id": "client-ana",
+      "name": "Ana Beatriz",
+      "phone": "(85) 99999-1111",
+      "service": "BodyShape + Infraspa",
+      "sessions": 5,
+      "notes": "Cliente do pacote inicial",
+      "createdAt": "2026-04-29T00:00:00.000Z"
+    },
+    {
+      "id": "client-marina",
+      "name": "Marina Costa",
+      "phone": "(85) 99999-2222",
+      "service": "BodyShape",
+      "sessions": 2,
+      "notes": "",
+      "createdAt": "2026-04-29T00:00:00.000Z"
+    },
+    {
+      "id": "client-camila",
+      "name": "Camila Rocha",
+      "phone": "(85) 99999-3333",
+      "service": "Infraspa",
+      "sessions": 8,
+      "notes": "",
+      "createdAt": "2026-04-29T00:00:00.000Z"
+    }
+  ],
+  "appointments": [
+    {
+      "id": "appt-1",
+      "clientId": "client-marina",
+      "clientName": "Marina Costa",
+      "service": "Sessao BodyShape",
+      "date": "Qua, 29 abr",
+      "time": "00:00",
+      "status": "confirmed",
+      "createdAt": "2026-04-29T00:00:00.000Z"
+    },
+    {
+      "id": "appt-2",
+      "clientId": "client-ana",
+      "clientName": "Ana Beatriz",
+      "service": "Sessao Infraspa",
+      "date": "Qua, 29 abr",
+      "time": "08:40",
+      "status": "confirmed",
+      "createdAt": "2026-04-29T00:00:00.000Z"
+    }
+  ]
+}

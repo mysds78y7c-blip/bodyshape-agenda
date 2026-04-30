@@ -19,8 +19,63 @@ const toast = document.querySelector("#toast");
 
 const weekdays = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sab"];
 const months = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const storageKey = "bodyshape-agenda-state";
+const defaultState = {
+  clients: [
+    {
+      id: "client-ana",
+      name: "Ana Beatriz",
+      phone: "(85) 99999-1111",
+      service: "BodyShape + Infraspa",
+      sessions: 5,
+      notes: "Cliente do pacote inicial",
+      createdAt: "2026-04-29T00:00:00.000Z",
+    },
+    {
+      id: "client-marina",
+      name: "Marina Costa",
+      phone: "(85) 99999-2222",
+      service: "BodyShape",
+      sessions: 2,
+      notes: "",
+      createdAt: "2026-04-29T00:00:00.000Z",
+    },
+    {
+      id: "client-camila",
+      name: "Camila Rocha",
+      phone: "(85) 99999-3333",
+      service: "Infraspa",
+      sessions: 8,
+      notes: "",
+      createdAt: "2026-04-29T00:00:00.000Z",
+    },
+  ],
+  appointments: [
+    {
+      id: "appt-1",
+      clientId: "client-marina",
+      clientName: "Marina Costa",
+      service: "Sessao BodyShape",
+      date: "Qua, 29 abr",
+      time: "00:00",
+      status: "confirmed",
+      createdAt: "2026-04-29T00:00:00.000Z",
+    },
+    {
+      id: "appt-2",
+      clientId: "client-ana",
+      clientName: "Ana Beatriz",
+      service: "Sessao Infraspa",
+      date: "Qua, 29 abr",
+      time: "08:40",
+      status: "confirmed",
+      createdAt: "2026-04-29T00:00:00.000Z",
+    },
+  ],
+};
 
 let state = { clients: [], appointments: [] };
+let serverMode = true;
 let selectedService = "Sessao BodyShape";
 let selectedTime = "00:00";
 let selectedDate = "";
@@ -43,6 +98,106 @@ async function api(path, options = {}) {
   }
 
   return payload;
+}
+
+function createId(prefix) {
+  return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function localState() {
+  const saved = localStorage.getItem(storageKey);
+
+  if (saved) {
+    return JSON.parse(saved);
+  }
+
+  localStorage.setItem(storageKey, JSON.stringify(defaultState));
+  return JSON.parse(JSON.stringify(defaultState));
+}
+
+function saveLocalState() {
+  localStorage.setItem(storageKey, JSON.stringify(state));
+}
+
+async function saveClient(payload) {
+  if (serverMode) {
+    return api("/api/clients", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  const client = {
+    id: createId("client"),
+    name: String(payload.name || "").trim(),
+    phone: String(payload.phone || "").trim(),
+    service: String(payload.service || "BodyShape"),
+    sessions: Number(payload.sessions || 0),
+    notes: String(payload.notes || ""),
+    createdAt: new Date().toISOString(),
+  };
+
+  if (!client.name || !client.phone) {
+    throw new Error("Nome e WhatsApp sao obrigatorios.");
+  }
+
+  state.clients.unshift(client);
+  saveLocalState();
+  return client;
+}
+
+async function saveAppointment(payload) {
+  if (serverMode) {
+    return api("/api/appointments", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  const client = state.clients.find((item) => item.id === payload.clientId);
+  const conflict = state.appointments.some((item) => {
+    return item.status !== "cancelled" && item.date === payload.date && item.time === payload.time;
+  });
+
+  if (!client) {
+    throw new Error("Cliente nao encontrado.");
+  }
+
+  if (conflict) {
+    throw new Error("Esse horario ja esta ocupado.");
+  }
+
+  const appointment = {
+    id: createId("appt"),
+    clientId: client.id,
+    clientName: client.name,
+    service: String(payload.service || "Sessao BodyShape"),
+    date: String(payload.date || ""),
+    time: String(payload.time || ""),
+    status: "confirmed",
+    createdAt: new Date().toISOString(),
+  };
+
+  state.appointments.unshift(appointment);
+  saveLocalState();
+  return appointment;
+}
+
+async function cancelAppointment(id) {
+  if (serverMode) {
+    return api(`/api/appointments/${id}/cancel`, { method: "PATCH" });
+  }
+
+  const appointment = state.appointments.find((item) => item.id === id);
+
+  if (!appointment) {
+    throw new Error("Agendamento nao encontrado.");
+  }
+
+  appointment.status = "cancelled";
+  appointment.cancelledAt = new Date().toISOString();
+  saveLocalState();
+  return appointment;
 }
 
 function formatDate(date) {
@@ -226,7 +381,15 @@ function renderAll() {
 }
 
 async function loadState() {
-  state = await api("/api/state");
+  try {
+    state = await api("/api/state");
+    serverMode = true;
+  } catch (error) {
+    state = localState();
+    serverMode = false;
+    showToast("Modo teste: dados salvos neste navegador");
+  }
+
   renderAll();
 }
 
@@ -264,17 +427,17 @@ confirmButton.addEventListener("click", async () => {
   }
 
   try {
-    const appointment = await api("/api/appointments", {
-      method: "POST",
-      body: JSON.stringify({
-        clientId: client.id,
-        service: selectedService,
-        date: selectedDate,
-        time: selectedTime,
-      }),
+    const appointment = await saveAppointment({
+      clientId: client.id,
+      service: selectedService,
+      date: selectedDate,
+      time: selectedTime,
     });
 
-    state.appointments.unshift(appointment);
+    if (serverMode) {
+      state.appointments.unshift(appointment);
+    }
+
     renderAll();
     showToast("Agendamento salvo");
   } catch (error) {
@@ -291,7 +454,7 @@ cancelClientButton.addEventListener("click", async () => {
   }
 
   try {
-    const updated = await api(`/api/appointments/${appointment.id}/cancel`, { method: "PATCH" });
+    const updated = await cancelAppointment(appointment.id);
     state.appointments = state.appointments.map((item) => (item.id === updated.id ? updated : item));
     renderAll();
     showToast("Horario cancelado");
@@ -305,7 +468,7 @@ scheduleList.addEventListener("click", async (event) => {
   if (!button) return;
 
   try {
-    const updated = await api(`/api/appointments/${button.dataset.cancelId}/cancel`, { method: "PATCH" });
+    const updated = await cancelAppointment(button.dataset.cancelId);
     state.appointments = state.appointments.map((item) => (item.id === updated.id ? updated : item));
     renderAll();
     showToast("Horario cancelado pela clinica");
@@ -320,18 +483,18 @@ clientForm.addEventListener("submit", async (event) => {
   const data = new FormData(clientForm);
 
   try {
-    const client = await api("/api/clients", {
-      method: "POST",
-      body: JSON.stringify({
-        name: data.get("name"),
-        phone: data.get("phone"),
-        service: data.get("service"),
-        sessions: data.get("sessions"),
-        notes: data.get("notes"),
-      }),
+    const client = await saveClient({
+      name: data.get("name"),
+      phone: data.get("phone"),
+      service: data.get("service"),
+      sessions: data.get("sessions"),
+      notes: data.get("notes"),
     });
 
-    state.clients.unshift(client);
+    if (serverMode) {
+      state.clients.unshift(client);
+    }
+
     clientForm.reset();
     document.querySelector("#client-sessions").value = "8";
     renderAll();
@@ -343,6 +506,4 @@ clientForm.addEventListener("submit", async (event) => {
   }
 });
 
-loadState().catch(() => {
-  showToast("Abra pelo servidor para salvar os dados");
-});
+loadState();
