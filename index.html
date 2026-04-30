@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BodyShape Agenda</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Menu principal">
+        <div class="brand">
+          <span class="brand-mark">BS</span>
+          <div>
+            <strong>BodyShape</strong>
+            <span>Clinica de Estetica</span>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-item active" data-view="client" title="Area da cliente">
+            <span class="icon calendar-icon"></span>
+            <span>Cliente</span>
+          </button>
+          <button class="nav-item" data-view="admin" title="Painel da clinica">
+            <span class="icon grid-icon"></span>
+            <span>Clinica</span>
+          </button>
+          <button class="nav-item" data-view="clients" title="Cadastro de clientes">
+            <span class="icon user-icon"></span>
+            <span>Clientes</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-card">
+          <span>Hoje</span>
+          <strong>8 atendimentos</strong>
+          <small>3 horarios ainda livres</small>
+        </div>
+      </aside>
+
+      <main>
+        <section class="topbar">
+          <div>
+            <p class="eyebrow">Sistema de agendamento</p>
+            <h1>Agenda BodyShape</h1>
+          </div>
+          <div class="profile-chip">
+            <span class="avatar">YM</span>
+            <div>
+              <strong>Yara</strong>
+              <small>Administradora</small>
+            </div>
+          </div>
+        </section>
+
+        <section class="view active" id="client-view">
+          <div class="dashboard-grid">
+            <section class="panel booking-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Agendar sessao</p>
+                  <h2>Escolha seu protocolo</h2>
+                </div>
+                <span class="status-pill">Online</span>
+              </div>
+
+              <div class="service-list" aria-label="Servicos">
+                <button class="service-card active" data-service="Sessao BodyShape" data-duration="45 min">
+                  <span class="service-icon treadmill-icon"></span>
+                  <strong>Sessao BodyShape</strong>
+                  <small>Esteira + acompanhamento</small>
+                  <span>45 min</span>
+                </button>
+                <button class="service-card" data-service="Sessao Infraspa" data-duration="45 min">
+                  <span class="service-icon pulse-icon"></span>
+                  <strong>Sessao Infraspa</strong>
+                  <small>Tratamento corporal termico</small>
+                  <span>45 min</span>
+                </button>
+              </div>
+
+              <div class="booking-columns">
+                <div>
+                  <label for="booking-client-select">Cliente</label>
+                  <select id="booking-client-select"></select>
+                </div>
+
+                <div>
+                  <label for="date-select">Data</label>
+                  <select id="date-select"></select>
+                </div>
+
+                <div class="booking-time-field">
+                  <label>Horario</label>
+                  <div class="time-grid" aria-label="Horarios disponiveis"></div>
+                </div>
+              </div>
+
+              <div class="summary-bar">
+                <div>
+                  <small>Selecionado</small>
+                  <strong id="booking-summary">Carregando agenda</strong>
+                </div>
+                <button class="primary-action" id="confirm-button">Confirmar</button>
+              </div>
+            </section>
+
+            <aside class="panel progress-panel">
+              <div class="body-visual" aria-hidden="true">
+                <div class="machine-base"></div>
+                <div class="machine-belt"></div>
+                <div class="machine-rail"></div>
+                <div class="machine-screen"></div>
+              </div>
+
+              <div class="panel-heading compact">
+                <div>
+                  <p class="eyebrow">Programa atual</p>
+                  <h2>Shape 8 semanas</h2>
+                </div>
+              </div>
+
+              <div class="metric-row">
+                <div>
+                  <strong>5</strong>
+                  <span>sessoes restantes</span>
+                </div>
+                <div>
+                  <strong>3</strong>
+                  <span>realizadas</span>
+                </div>
+              </div>
+
+              <div class="progress-track">
+                <span style="width: 38%"></span>
+              </div>
+
+              <ul class="timeline">
+                <li id="next-appointment">
+                  <span></span>
+                  <div>
+                    <strong>Proxima sessao</strong>
+                    <small id="next-appointment-text">Quarta, 29 abr as 00:00</small>
+                  </div>
+                </li>
+                <li>
+                  <span></span>
+                  <div>
+                    <strong>Reavaliacao</strong>
+                    <small>Depois da 4a sessao</small>
+                  </div>
+                </li>
+              </ul>
+
+              <button class="danger-action" id="cancel-client-button">Cancelar horario</button>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="admin-view">
+          <div class="admin-layout">
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Agenda da clinica</p>
+                  <h2 id="admin-date-title">Agenda confirmada</h2>
+                </div>
+                <button class="secondary-action">Bloquear horario</button>
+              </div>
+
+              <div class="schedule-list" id="schedule-list"></div>
+            </section>
+
+            <aside class="admin-side">
+              <section class="panel">
+                <p class="eyebrow">Resumo</p>
+                <div class="admin-stats">
+                  <div>
+                    <strong id="today-total">0</strong>
+                    <span>agendamentos ativos</span>
+                  </div>
+                  <div>
+                    <strong id="client-total">0</strong>
+                    <span>pacotes ativos</span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="panel">
+                <p class="eyebrow">Pacotes</p>
+                <div class="package-list" id="package-list"></div>
+              </section>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="clients-view">
+          <div class="clients-layout">
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Cadastro de clientes</p>
+                  <h2>Novo cliente</h2>
+                </div>
+                <span class="status-pill">Cadastro interno</span>
+              </div>
+
+              <form class="client-form" id="client-form">
+                <div>
+                  <label for="client-name">Nome completo</label>
+                  <input id="client-name" name="name" type="text" placeholder="Ex: Ana Beatriz" required />
+                </div>
+                <div>
+                  <label for="client-phone">WhatsApp</label>
+                  <input id="client-phone" name="phone" type="tel" placeholder="(85) 99999-9999" required />
+                </div>
+                <div>
+                  <label for="client-service">Tratamento</label>
+                  <select id="client-service" name="service">
+                    <option>BodyShape</option>
+                    <option>Infraspa</option>
+                    <option>BodyShape + Infraspa</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="client-sessions">Sessoes contratadas</label>
+                  <input id="client-sessions" name="sessions" type="number" min="1" value="8" />
+                </div>
+                <div class="form-wide">
+                  <label for="client-notes">Observacoes</label>
+                  <input id="client-notes" name="notes" type="text" placeholder="Ex: prefere atendimento pela manha" />
+                </div>
+                <button class="primary-action form-wide" type="submit">Cadastrar cliente</button>
+              </form>
+            </section>
+
+            <aside class="panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Clientes cadastrados</p>
+                  <h2>Carteira ativa</h2>
+                </div>
+              </div>
+
+              <div class="client-list" id="client-list"></div>
+            </aside>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast">Agendamento confirmado</div>
+    <script src="script.js"></script>
+  </body>
+</html>

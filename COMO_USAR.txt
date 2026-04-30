@@ -1,0 +1,27 @@
+BODYSHAPE AGENDA - VERSAO FUNCIONAL
+
+Como abrir no seu computador:
+
+1. Abra esta pasta no computador.
+2. Abra o Terminal nesta pasta.
+3. Digite:
+
+   node server.js
+
+4. Abra o navegador neste endereco:
+
+   http://127.0.0.1:4173
+
+O que esta versao ja faz:
+
+- cadastra clientes;
+- salva clientes em data/db.json;
+- marca horarios de 40 em 40 minutos;
+- vincula cada horario a uma cliente;
+- salva agendamentos em data/db.json;
+- cancela horarios;
+- mostra a agenda no painel da clinica.
+
+Importante:
+
+Esta versao funciona localmente no seu computador. Para clientes acessarem pelo celular com um link, o proximo passo e publicar o sistema em um servidor.

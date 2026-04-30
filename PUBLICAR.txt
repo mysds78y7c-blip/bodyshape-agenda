@@ -1,0 +1,41 @@
+COMO PUBLICAR EM UM SERVIDOR
+
+Opcao recomendada para comecar: Render ou Railway.
+
+O que voce vai precisar:
+
+1. Criar uma conta no GitHub.
+2. Enviar esta pasta do sistema para um repositorio no GitHub.
+3. Criar uma conta em uma plataforma de hospedagem, como Render ou Railway.
+4. Conectar o repositorio do GitHub.
+5. Criar um Web Service usando:
+
+   Build Command:
+   npm install
+
+   Start Command:
+   npm start
+
+6. Configurar a variavel de ambiente:
+
+   HOST=0.0.0.0
+
+7. Publicar.
+
+Depois disso, a plataforma vai gerar um link parecido com:
+
+https://sua-clinica.onrender.com
+
+ou
+
+https://sua-clinica.up.railway.app
+
+Esse link voce podera enviar no WhatsApp.
+
+Importante sobre os dados:
+
+Esta primeira versao salva em data/db.json. Para uso com clientes reais, o ideal e trocar esse arquivo por um banco de dados online, como PostgreSQL. Assim os dados ficam mais seguros e preparados para crescer.
+
+Proximo passo recomendado:
+
+Publicar a primeira versao online com banco de dados real, login de administradora e link de agendamento para clientes.
